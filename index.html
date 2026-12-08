@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi inventario</title>
+<title>Inventario LINFA</title>
+<meta name="theme-color" content="#99021b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -76,11 +77,15 @@ html,body{max-width:100%;overflow-x:hidden}
 #msg:empty{display:none}
 @media(max-width:480px){.row{flex-wrap:wrap}.stepw{margin-left:auto}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
-#login{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
+#login{position:fixed;inset:0;background:#99021b;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;overflow-y:auto}
+#login .fish{width:min(80vw,440px);height:auto;fill:#fff;flex:none}
 #lf{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:20px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
 #lf h2{margin:0;font-size:22px}
 #lf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 #lm{color:var(--warn);margin:0;font-size:14px}
+#lf label.rem{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+#lf .rem input{width:18px;height:18px;padding:0}
+#lf .pri{background:#99021b;border-color:#99021b;color:#fff}
 .ro #new,.ro #xi,.ro #cm,.ro .sw,.ro .mini{display:none!important}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tools{display:flex;gap:6px}
@@ -98,12 +103,13 @@ button.ic{width:40px;height:40px;padding:0;display:inline-flex;align-items:cente
 </style>
 </head>
 <body>
-<div id="login"><form id="lf"><h2>Mi inventario</h2>
+<div id="login"><svg class="fish" viewBox="325 165 1195 575" role="img" aria-label="Logo LINFA"><path fill-rule="evenodd" d="M1081 567 1070 561 1059 560 1030 565 943 586 883 596 838 600 760 600 781 624 786 636 785 650 780 660 771 672 750 693 709 726 754 722 787 716 819 708 866 693 911 675 971 645 1010 622 1060 587 1072 577ZM720 570 769 567 831 567 774 541 766 541 743 551 730 560ZM1039 219 994 204 957 196 915 191 886 191 855 218 805 258 766 293 740 321 726 340 719 353 732 350 753 341 798 319 850 291 936 252 985 234ZM349 703 387 697 437 684 481 668 517 649 547 627 573 603 602 570 634 528 649 512 660 504 678 497 698 497 723 503 759 517 856 561 902 576 909 576 942 570 1056 543 1069 543 1083 548 1112 572 1123 572 1176 565 1247 551 1250 562 1247 565 1199 576 1189 577 1185 580 1208 601 1243 624 1283 641 1301 646 1316 648 1299 625 1283 593 1276 566 1275 544 1277 542 1309 533 1342 521 1372 508 1405 491 1441 469 1457 456 1463 445 1463 439 1458 434 1452 432 1440 432 1419 436 1391 446 1354 465 1323 485 1282 519 1281 517 1291 500 1302 487 1322 469 1365 440 1387 429 1418 418 1434 415 1454 415 1462 417 1472 424 1477 434 1478 445 1474 465 1466 488 1456 508 1443 529 1453 522 1469 506 1489 477 1500 454 1507 432 1507 402 1501 388 1491 374 1464 346 1440 326 1415 308 1365 277 1313 252 1256 231 1200 217 1155 211 1117 211 1084 215 1040 225 1007 236 936 266 770 352 720 372 701 377 680 380 646 380 596 373 543 359 493 340 454 320 419 295 407 283 396 268 390 256 386 242 385 224 387 210 393 191 399 178 379 190 368 199 354 214 344 231 340 244 339 261 341 272 347 288 358 307 375 329 411 364 456 399 520 441 533 451 548 466 554 475 558 487 559 498 557 510 550 527 541 541 523 560 504 575 457 604 420 630 401 646 369 678ZM1223 332 1234 333 1244 339 1249 345 1253 357 1252 366 1248 374 1239 382 1231 385 1221 385 1212 381 1204 373 1200 362 1201 352 1206 342 1216 334ZM1035 339 1041 332 1042 334 1037 347 1033 369 1034 387 1039 406 1048 424 1059 439 1070 450 1083 460 1117 478 1159 490 1208 495 1246 493 1258 494 1242 501 1219 506 1199 508 1161 507 1137 503 1113 496 1083 482 1072 475 1056 462 1042 447 1033 434 1023 411 1020 396 1020 378 1025 358Z"/></svg><form id="lf"><h2>Inventario LINFA</h2>
 <label>Correo<input id="le" type="email" required autocomplete="username"></label>
 <label>Contraseña<input id="lp" type="password" required autocomplete="current-password"></label>
+<label class="rem"><input type="checkbox" id="lr" checked>Recordar mi correo</label>
 <button class="pri" type="submit">Entrar</button><p id="lm" role="alert"></p></form></div>
 <main>
-<div class="top"><h1>Mi inventario</h1>
+<div class="top"><h1>Inventario LINFA</h1>
 <div class="tools"><button class="ic" id="mn" aria-label="Menú" aria-haspopup="true" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="ic" id="so" hidden aria-label="Salir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button></div>
 <div id="menu" hidden>
 <label class="srch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Buscar artículo" aria-label="Buscar artículo"></label>
@@ -242,107 +248,4 @@ $("#mest").onclick=()=>{tab="low";delId=null;closeForm();say("");render()};
 $("#cx").onclick=()=>{$("#q").value="";render()};
 $("#catp").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c,a=b.dataset.a;
 if(a==="cask")delCat=c;
-else if(a==="cdel"){items.forEach(i=>{if(i.c===c)i.c=""});delCat=null;save()}
-render()};
-document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;delId=null;closeForm();say("");render()};
-let dl=null;
-try{window.claude&&claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}catch(e){}
-const say=t=>{$("#msg").textContent=t};
-$("#xl").onclick=async()=>{
-if(!items.length){say("No hay artículos para exportar. Agrega uno primero.");return}
-if(typeof ExcelJS==="undefined"){say("No se pudo cargar el generador de Excel. Revisa tu conexión y recarga la página.");return}
-const n=items.length+1,hoy=new Date().toISOString().slice(0,10);
-const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Inventario",{views:[{state:"frozen",ySplit:1}]});
-const cols=[["Artículo",32],["Línea de producto",22],["Cantidad",14],["Stock mínimo",14],["Estado",14]];
-ws.columns=cols.map(c=>({width:c[1]}));
-ws.addRow(cols.map(c=>c[0]));
-items.forEach(i=>ws.addRow([i.n,i.c||"Sin categoría",i.q,i.m,estado(i)]));
-const thin={style:"thin",color:{argb:"FF8FA3AD"}},med={style:"medium",color:{argb:"FF12212B"}};
-const pals={"Agotado":{row:"FFFDE2E1",txt:"FF9B1C1C",chip:"FFD92D20"},"Stock bajo":{row:"FFFFEDD5",txt:"FF9A3412",chip:"FFEA580C"}};
-ws.eachRow((row,r)=>{
-const pal=r>1?pals[row.getCell(5).value]:null;
-row.height=r===1?26:20;
-for(let c=1;c<=5;c++){
-const cell=row.getCell(c),chip=!!pal&&c===5;
-cell.border={top:r===1?med:thin,bottom:r===1||r===n?med:thin,left:c===1?med:thin,right:c===5?med:thin};
-cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:r===1?"FF0F766E":chip?pal.chip:pal?pal.row:r%2?"FFF1F5F5":"FFFFFFFF"}};
-cell.font={name:"Calibri",size:r===1?12:11,bold:r===1||(!!pal&&(chip||c===1)),color:{argb:r===1||chip?"FFFFFFFF":pal?pal.txt:"FF12212B"}};
-cell.alignment={vertical:"middle",horizontal:r===1||c>=4?"center":c===3?"right":"left"};
-if(r>1&&c===3)cell.numFmt='#,##0 "'+unitName(items[r-2],1).replace(/"/g,"")+'"';
-if(r>1&&c===4)cell.numFmt="#,##0";
-}});
-ws.autoFilter="A1:E"+n;
-try{
-const blob=new Blob([await wb.xlsx.writeBuffer()]),fn="inventario-"+hoy+".xlsx";
-if(dl)await dl.save({filename:fn,data:blob});
-else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}
-say("Archivo listo: inventario-"+hoy+".xlsx");
-}catch(e){
-say(e&&e.code==="declined"?"Descarga cancelada.":e&&e.code==="host_unavailable"?"Esta app no puede guardar archivos. Abre la página en un navegador o en una computadora.":"No se pudo guardar el archivo. Intenta de nuevo.");
-}
-};
-render();
-const SUPABASE_URL="https://jytudowuhrssndykjkxy.supabase.co",SUPABASE_KEY="sb_publishable_m2qdH_iypz2avG9i4F7F7Q_ZzPDSTFh";
-let sb=null,canEdit=false,base={},timer=null,chan=null,syncing=false,again=false;
-const toRow=i=>({id:i.id,nombre:i.n,categoria:i.c||"",cantidad:i.q,precio:i.p,minimo:i.m,unidad:i.u||"unidad"});
-const fromRow=r=>({id:r.id,n:r.nombre,c:r.categoria||"",q:r.cantidad,p:Number(r.precio),m:r.minimo,u:r.unidad||"unidad"});
-async function load(){
-const {data,error}=await sb.from("articulos").select("*").order("creado",{ascending:false});
-if(error){say("No se pudo leer el inventario: "+error.message);return}
-items=data.map(fromRow);base={};
-items.forEach(i=>{base[i.id]=JSON.stringify(i)});
-render();
-}
-async function sync(){
-if(!sb||!canEdit)return;
-if(syncing){again=true;return}
-syncing=true;
-try{do{
-again=false;
-const ids=new Set(items.map(i=>i.id));
-const ups=items.map(i=>[i,JSON.stringify(i)]).filter(([i,s])=>base[i.id]!==s);
-const dels=Object.keys(base).filter(id=>!ids.has(id));
-if(ups.length){
-const {error}=await sb.from("articulos").upsert(ups.map(([i])=>toRow(i)));
-if(error)throw error;
-ups.forEach(([i,s])=>{base[i.id]=s});
-}
-if(dels.length){
-const {error}=await sb.from("articulos").delete().in("id",dels);
-if(error)throw error;
-dels.forEach(id=>{delete base[id]});
-}
-}while(again)}
-catch(e){say("No se pudo guardar: "+(e.message||"revisa tu conexión")+". Recarga la página.")}
-syncing=false;
-}
-async function enter(){
-const {data:{user}}=await sb.auth.getUser();
-const {data:p}=await sb.from("perfiles").select("rol").eq("id",user.id).maybeSingle();
-canEdit=!!p&&p.rol==="editor";
-document.body.classList.toggle("ro",!canEdit);
-if(!canEdit){editMode=false;$("#em").checked=false}
-$("#login").hidden=true;$("#so").hidden=false;
-await load();
-say("Sesión: "+user.email+" · "+(canEdit?"puede editar":"solo lectura"));
-if(chan)sb.removeChannel(chan);
-chan=sb.channel("inv").on("postgres_changes",{event:"*",schema:"public",table:"articulos"},()=>{
-clearTimeout(timer);timer=setTimeout(()=>{if(!syncing)load()},400);
-}).subscribe();
-}
-$("#lf").onsubmit=async e=>{
-e.preventDefault();$("#lm").textContent="";
-const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});
-if(error){$("#lm").textContent="Correo o contraseña incorrectos.";return}
-enter();
-};
-$("#so").onclick=async()=>{await sb.auth.signOut();location.reload()};
-(async()=>{
-if(typeof supabase==="undefined"||SUPABASE_URL.startsWith("PEGA")){$("#lm").textContent="Falta configurar la URL y la clave de Supabase al inicio del script de este archivo.";return}
-sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const {data:{session}}=await sb.auth.getSession();
-if(session)enter();
-})();
-</script>
-</body>
-</html>
+else if(a==="cdel"){items.forEach(i=>{if(i.c===c
