@@ -106,6 +106,21 @@ button.ic{width:40px;height:40px;padding:0;display:inline-flex;align-items:cente
 input,select{font-size:16px}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;padding:4px}
 .row select{flex:none;max-width:48%}
+.ro .ed{display:none!important}
+.vsub{display:flex;gap:6px;margin-bottom:12px}
+.vsub button{flex:1}
+.vsub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vadd{display:flex;gap:8px;margin-bottom:12px}
+.vadd input{flex:1}
+.vh{margin:16px 0 8px;font-size:16px}
+.vrow{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.vin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:6px}
+.vin input,.info input{width:100%}
+.row>.mini{margin:0}
+.dots{position:relative;flex:none}
+.dmenu{position:absolute;right:0;top:44px;z-index:4;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:6px;min-width:150px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.dmenu button{border:0;background:transparent;text-align:left;font-weight:400}
+.dmenu button:hover{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -179,6 +194,7 @@ const K="inventario-v1";let items=[],editId=null,delId=null,tab="all",editMode=f
 const U={unidad:["unidad","unidades"],saco:["saco","sacos"],caja:["caja","cajas"],kg:["kg","kg"],lb:["lb","lb"]};
 const needs=i=>i.q===0||(i.m>0&&i.q<=i.m);
 const estado=i=>i.q===0?"Agotado":needs(i)?"Stock bajo":"Normal";
+const okSalida=(i,nq,nm)=>{const w={...i,q:nq,m:nm===undefined?i.m:nm};return !(needs(i)&&!needs(w))||confirm("«"+i.n+"» está en "+estado(i).toLowerCase()+" y con este cambio dejará de estarlo. ¿Confirmar el cambio?")};
 
 const $=s=>document.querySelector(s);
 const save=()=>{sync()};
@@ -198,16 +214,17 @@ $("#cf").innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=
 const ag=items.filter(i=>i.q===0).length,bj=items.filter(i=>needs(i)&&i.q>0).length,ok=items.length-ag-bj;
 $("#nb").textContent=ag+bj?ag+bj:"";
 $("#sum").innerHTML=tab==="low"?`<div><b>${ag}</b><span>agotados</span></div><div><b>${bj}</b><span>stock bajo</span></div><div><b>${ok}</b><span>en orden</span></div>`:"";
-const sec=tab==="gas"||tab==="veg",usr=tab==="usr";
-$("#bar").hidden=tab==="low"||sec||usr;
+const sec=tab==="gas",usr=tab==="usr",veg=tab==="veg";
+$("#bar").hidden=tab==="low"||sec||usr||veg;
 $("#chip").hidden=!t||tab!=="all";$("#chip span").textContent="Búsqueda: “"+$("#q").value.trim()+"”";
 renderCats();
 document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
 $("#s1").textContent=items.length;
 $("#s2").textContent=items.filter(needs).length;
 $("#s3").textContent=fmt(items.reduce((a,i)=>a+i.q*i.p,0));
-const v=sec||usr?[]:tab==="low"?items.filter(needs).sort((a,b)=>a.q-b.q):items.filter(i=>(!t||i.n.toLowerCase().includes(t))&&(!$("#cf").value||i.c===$("#cf").value));
+const v=sec||usr||veg?[]:tab==="low"?items.filter(needs).sort((a,b)=>a.q-b.q):items.filter(i=>(!t||i.n.toLowerCase().includes(t))&&(!$("#cf").value||i.c===$("#cf").value));
 if(usr){$("#list").innerHTML=usersHTML();return}
+if(veg){$("#list").innerHTML=vegHTML();return}
 $("#list").innerHTML=v.length?v.map(i=>{
 const low=needs(i);
 return `<div class="row${low?" low":""}"><div class="info"><strong>${esc(i.n)}</strong><small>${esc(i.c||"Sin categoría")} · ${fmt(i.p)} por ${esc(unitName(i,0))}${low?' · <span class="tag">'+estado(i)+'</span>':""}${tab==="low"?" · mínimo "+i.m:""}</small>
@@ -244,14 +261,15 @@ $("#form").onsubmit=e=>{
 e.preventDefault();
 const d={n:$("#fn").value.trim(),c:$("#fcs").value==="__new"?$("#fc").value.trim():$("#fcs").value,u:$("#fu").value==="__new"?($("#fun").value.trim().toLowerCase().replace(/"/g,"")||"unidad"):$("#fu").value,q:Math.max(0,parseInt($("#fq").value)||0),p:Math.max(0,parseFloat($("#fp").value)||0),m:Math.max(0,parseInt($("#fm").value)||0)};
 if(!d.n)return;
-if(editId){Object.assign(items.find(i=>i.id===editId),d)}else{items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...d})}
+if(editId){const it=items.find(i=>i.id===editId);if(!okSalida(it,d.q,d.m))return;Object.assign(it,d)}else{items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...d})}
 save();closeForm();render();
 };
 $("#list").onclick=e=>{
 const b=e.target.closest("button");if(!b)return;
+if(tab==="veg"){vegClick(b);return}
 const i=items.find(x=>x.id===b.dataset.id),a=b.dataset.a;
-if(a==="inc"){if(editMode)i.q++}
-else if(a==="dec"){if(editMode)i.q=Math.max(0,i.q-1)}
+if(a==="inc"){if(editMode&&okSalida(i,i.q+1))i.q++}
+else if(a==="dec"){if(editMode&&okSalida(i,Math.max(0,i.q-1)))i.q=Math.max(0,i.q-1)}
 else if(a==="edit"){openForm(i);window.scrollTo({top:0,behavior:"smooth"});return}
 else if(a==="ask"){delId=i.id;render();return}
 else if(a==="del"){items=items.filter(x=>x.id!==i.id);delId=null}
@@ -262,7 +280,7 @@ $("#em").onchange=e=>{editMode=e.target.checked;render()};
 $("#cm").onclick=()=>{catOpen=!catOpen;delCat=null;render()};
 const menu=$("#menu"),mn=$("#mn");
 const closeMenu=()=>{menu.hidden=true;mn.setAttribute("aria-expanded","false")};
-mn.onclick=e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;mn.setAttribute("aria-expanded",String(o));if(o)$("#q").focus()};
+mn.onclick=e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;mn.setAttribute("aria-expanded",String(o))};
 document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 menu.addEventListener("click",e=>{if(e.target.closest(".mi"))closeMenu()});
@@ -273,7 +291,7 @@ $("#catp").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b
 if(a==="cask")delCat=c;
 else if(a==="cdel"){items.forEach(i=>{if(i.c===c)i.c=""});delCat=null;save()}
 render()};
-document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;delId=null;closeForm();say("");render()};
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;delId=null;closeForm();say("");render();if(tab==="veg")loadVeg()};
 let dl=null;
 try{window.claude&&claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}catch(e){}
 const say=t=>{$("#msg").textContent=t};
@@ -310,6 +328,113 @@ say("Archivo listo: inventario-"+hoy+".xlsx");
 say(e&&e.code==="declined"?"Descarga cancelada.":e&&e.code==="host_unavailable"?"Esta app no puede guardar archivos. Abre la página en un navegador o en una computadora.":"No se pudo guardar el archivo. Intenta de nuevo.");
 }
 };
+const DOTS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>';
+let vp=[],vl=[],vsub="listas",vpe=null,vpev="",vpn="",vle=null,vvals={},vmenu=null;
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fdate=iso=>{const t=new Date(iso).toLocaleString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});return t.charAt(0).toUpperCase()+t.slice(1)};
+const ltext=l=>"Lista de vegetales:\n"+l.items.map((x,k)=>(k+1)+". "+x.n+(x.q?" "+x.q:"")+(x.d?" "+x.d:"")).join("\n");
+async function copyText(t){
+try{await navigator.clipboard.writeText(t);return true}catch(e){}
+try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}
+}
+async function loadVeg(){
+if(!sb)return;
+const [a,b]=await Promise.all([sb.from("veg_productos").select("*"),sb.from("veg_listas").select("*")]);
+const er=a.error||b.error;
+if(er){say("No se pudo leer Vegetales: "+er.message);return}
+vp=a.data.sort((x,y)=>x.nombre.localeCompare(y.nombre,"es"));
+vl=b.data.sort((x,y)=>new Date(y.creado)-new Date(x.creado));
+if(!vp.length&&!vl.length)vsub="prod";
+if(tab==="veg")render();
+}
+function prodHTML(){
+const add='<div class="vadd ed"><input id="vpn" placeholder="Nuevo producto (ej. Pataste)" maxlength="60" value="'+esc(vpn)+'" aria-label="Nuevo producto"><button class="pri" data-v="padd">Agregar producto</button></div>';
+if(!vp.length)return add+'<div class="empty">Todavía no hay productos. Agrega el primero arriba.</div>';
+return add+vp.map(p=>vpe===p.id
+?`<div class="row"><div class="info"><input id="vpe" maxlength="60" value="${esc(vpev)}" aria-label="Nombre del producto"></div><div class="mini"><button class="pri" data-v="psave" data-id="${p.id}">Guardar</button><button data-v="pcancel">Cancelar</button></div></div>`
+:`<div class="row"><div class="info"><strong>${esc(p.nombre)}</strong></div><div class="mini ed"><button data-v="pedit" data-id="${p.id}">Editar</button><button class="dng" data-v="pdel" data-id="${p.id}">Eliminar</button></div></div>`).join("");
+}
+function editorRows(){
+const rows=vp.map(p=>({id:p.id,n:p.nombre}));
+if(vle){const l=vl.find(x=>x.id===vle);if(l)l.items.forEach(x=>{const k=x.p||x.n;if(!rows.some(r=>r.id===k))rows.push({id:k,n:x.n})})}
+return rows;
+}
+function formHTML(){
+const rows=editorRows(),head='<h3 class="vh">'+(vle?"Editando lista":"Nueva lista")+'</h3>';
+if(!rows.length)return'<div class="ed">'+head+'<div class="empty">Primero agrega productos en la pestaña Productos.</div></div>';
+return'<div class="ed">'+head+rows.map((r,k)=>{const v=vvals[r.id]||{q:"",d:""};return`<div class="vrow"><strong>${k+1}) ${esc(r.n)}</strong><div class="vin"><input data-in="q" data-p="${esc(r.id)}" placeholder="Cantidad" aria-label="Cantidad de ${esc(r.n)}" maxlength="30" value="${esc(v.q)}"><input data-in="d" data-p="${esc(r.id)}" placeholder="Detalles" aria-label="Detalles de ${esc(r.n)}" maxlength="120" value="${esc(v.d)}"></div></div>`}).join("")+'<div class="acts"><button class="pri" data-v="lsave">'+(vle?"Guardar cambios":"Guardar lista")+'</button>'+(vle?'<button data-v="lcancel">Cancelar</button>':"")+'</div></div>';
+}
+function savedHTML(){
+if(!vl.length)return'<div class="empty">Todavía no hay listas guardadas.</div>';
+return vl.map(l=>{
+const prev=l.items.slice(0,3).map(x=>esc(x.n)).join(", ")+(l.items.length>3?"…":"");
+return`<div class="row"><div class="info"><strong>${esc(fdate(l.creado))}</strong><small>${l.items.length} ${l.items.length===1?"producto":"productos"} · ${prev}</small></div><div class="dots"><button class="ic" data-v="lmenu" data-id="${l.id}" aria-label="Opciones de la lista">${DOTS}</button>${vmenu===l.id?`<div class="dmenu"><button data-v="lcopy" data-id="${l.id}">Copiar</button><button class="ed" data-v="ledit" data-id="${l.id}">Editar</button><button class="dng ed" data-v="ldel" data-id="${l.id}">Eliminar</button></div>`:""}</div></div>`}).join("");
+}
+function vegHTML(){
+const sub='<div class="vsub"><button data-v="sub" data-s="listas"'+(vsub==="listas"?' class="on"':"")+'>Listas</button><button data-v="sub" data-s="prod"'+(vsub==="prod"?' class="on"':"")+'>Productos</button></div>';
+return sub+(vsub==="prod"?prodHTML():formHTML()+'<h3 class="vh">Listas guardadas</h3>'+savedHTML());
+}
+async function vegClick(b){
+const a=b.dataset.v,id=b.dataset.id;
+if(a==="sub"){vsub=b.dataset.s;vmenu=null;render();return}
+if(a==="lcopy"){const l=vl.find(x=>x.id===id);vmenu=null;if(!l)return;const ok=await copyText(ltext(l));say(ok?"Lista copiada.":"No se pudo copiar la lista.");render();return}
+if(a==="lmenu"){vmenu=vmenu===id?null:id;render();return}
+if(a==="padd"){
+const n=($("#vpn")?$("#vpn").value:vpn).trim();
+if(!n){say("Escribe el nombre del producto.");return}
+const {error}=await sb.from("veg_productos").insert({id:nid(),nombre:n});
+if(error){say("No se pudo agregar el producto: "+error.message);return}
+vpn="";say("Producto agregado.");await loadVeg();return;
+}
+if(a==="pedit"){vpe=id;vpev=(vp.find(p=>p.id===id)||{}).nombre||"";render();return}
+if(a==="pcancel"){vpe=null;render();return}
+if(a==="psave"){
+const n=($("#vpe")?$("#vpe").value:vpev).trim();
+if(!n){say("El nombre no puede quedar vacío.");return}
+const {error}=await sb.from("veg_productos").update({nombre:n}).eq("id",id);
+if(error){say("No se pudo guardar: "+error.message);return}
+vpe=null;await loadVeg();return;
+}
+if(a==="pdel"){
+const p=vp.find(x=>x.id===id);if(!p)return;
+if(!confirm("¿Eliminar «"+p.nombre+"»? Las listas ya guardadas no cambian."))return;
+const {error}=await sb.from("veg_productos").delete().eq("id",id);
+if(error){say("No se pudo eliminar: "+error.message);return}
+await loadVeg();return;
+}
+if(a==="lsave"){
+const items=editorRows().map(r=>{const v=vvals[r.id]||{};return{p:r.id,n:r.n,q:(v.q||"").trim(),d:(v.d||"").trim()}}).filter(x=>x.q||x.d);
+if(!items.length){say("Escribe la cantidad o los detalles de al menos un producto.");return}
+let error;
+if(vle){({error}=await sb.from("veg_listas").update({items}).eq("id",vle))}
+else{({error}=await sb.from("veg_listas").insert({id:nid(),items,creado:new Date().toISOString()}))}
+if(error){say("No se pudo guardar la lista: "+error.message);return}
+vle=null;vvals={};say("Lista guardada.");await loadVeg();return;
+}
+if(a==="lcancel"){vle=null;vvals={};render();return}
+if(a==="ledit"){
+const l=vl.find(x=>x.id===id);if(!l)return;
+vle=id;vvals={};l.items.forEach(x=>{vvals[x.p||x.n]={q:x.q||"",d:x.d||""}});vmenu=null;
+render();window.scrollTo({top:0,behavior:"smooth"});return;
+}
+if(a==="ldel"){
+const l=vl.find(x=>x.id===id);vmenu=null;if(!l)return;
+if(!confirm("¿Eliminar la lista del "+fdate(l.creado)+"?")){render();return}
+const {error}=await sb.from("veg_listas").delete().eq("id",id);
+if(error){say("No se pudo eliminar la lista: "+error.message);return}
+if(vle===id){vle=null;vvals={}}
+await loadVeg();return;
+}
+}
+$("#list").addEventListener("input",e=>{
+if(tab!=="veg")return;
+const t=e.target;
+if(t.id==="vpn")vpn=t.value;
+else if(t.id==="vpe")vpev=t.value;
+else if(t.dataset.in){const k=t.dataset.p;vvals[k]=vvals[k]||{q:"",d:""};vvals[k][t.dataset.in]=t.value}
+});
+$("#list").addEventListener("keydown",e=>{if(tab==="veg"&&e.key==="Enter"&&e.target.id==="vpn"){e.preventDefault();vegClick({dataset:{v:"padd"}})}});
+document.addEventListener("click",e=>{if(vmenu&&tab==="veg"&&!e.target.closest(".dots")){vmenu=null;render()}});
 render();
 const SUPABASE_URL="https://jytudowuhrssndykjkxy.supabase.co",SUPABASE_KEY="sb_publishable_m2qdH_iypz2avG9i4F7F7Q_ZzPDSTFh";
 let sb=null,canEdit=false,isAdmin=false,me=null,users=[],base={},timer=null,chan=null,syncing=false,again=false;
@@ -320,7 +445,7 @@ const {data,error}=await sb.from("articulos").select("*").order("creado",{ascend
 if(error){say("No se pudo leer el inventario: "+error.message);return}
 items=data.map(fromRow);base={};
 items.forEach(i=>{base[i.id]=JSON.stringify(i)});
-render();
+if(tab!=="veg")render();
 }
 async function sync(){
 if(!sb||!canEdit)return;
