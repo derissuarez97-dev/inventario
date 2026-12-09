@@ -412,7 +412,7 @@ $("#we").onclick=()=>enter();
 $("#wo").onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem("linfa-nombre")}catch(e){}show("lf")};
 $("#pr").onclick=()=>enter();
 $("#ps").onclick=async()=>{await sb.auth.signOut();location.reload()};
-$("#so").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("#so").onclick=async()=>{if(!confirm("¿Quieres cerrar sesión?"))return;await sb.auth.signOut();location.reload()};
 $("#musr").onclick=()=>{tab="usr";delId=null;closeForm();say("");loadUsers()};
 $("#list").onchange=async e=>{
 const s=e.target.closest("select[data-u]");if(!s)return;
