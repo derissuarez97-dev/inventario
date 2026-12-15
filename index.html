@@ -89,7 +89,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .card label.rem{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
 .card .rem input{width:18px;height:18px;padding:0}
 .card .pri{background:#99021b;border-color:#99021b;color:#fff}
-.ro #new,.ro #xi,.ro .sw,.ro .mini{display:none!important}
+.ro #new,.ro #xi,.ro .sw{display:none!important}
+.ro .mini button:not(.ico){display:none!important}
+.ro .mini.nof{display:none!important}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tools{display:flex;gap:6px}
 button.ic{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -143,6 +145,17 @@ button.ic{position:relative}
 .por{font-weight:400;color:var(--mut)}
 .d{display:block;color:var(--mut)}
 .slot:empty{display:none}
+.fotorow{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.fotoc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fpi{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--ln)}
+.mini .ico{padding:4px 8px}
+.mini .ico .i{width:16px;height:16px}
+#pv{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#pv img{max-width:92vw;max-height:76vh;border-radius:10px;object-fit:contain}
+#pvi:not([src]){display:none}
+#pvt{color:#fff;font-weight:600;margin:0}
+#pvm{color:#cbd5db;margin:0;font-size:14px}
+#pvx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:44px;height:44px;font-size:26px;line-height:1;color:#fff;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35)}
 .vsub .plus{flex:none;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
@@ -203,17 +216,20 @@ button.ic{position:relative}
 <label>Cantidad<input id="fq" type="number" min="0" step="1" value="0" required></label>
 <label>Precio unitario<input id="fp" type="number" min="0" step="0.01" value="0"></label>
 <label>Avisar si quedan menos de<input id="fm" type="number" min="0" step="1" value="0"></label>
+<div class="full fotorow"><span>Foto (opcional)</span><div class="fotoc"><img id="fpi" alt="Foto del producto" hidden><button type="button" id="fpick">Elegir foto</button><button type="button" id="fqt" class="dng" hidden>Quitar foto</button><input id="ff" type="file" accept="image/*" hidden></div></div>
 <label class="full" id="fnl" hidden>Nombre de la nueva categoría<input id="fc" maxlength="40"></label>
 <label class="full" id="fnu" hidden>Nombre de la nueva unidad (por ejemplo: bolsa, galón)<input id="fun" maxlength="20"></label>
 </div>
 
 <div class="acts"><button class="pri" type="submit" id="fs">Guardar artículo</button><button type="button" id="fx">Cancelar</button></div>
+<p id="fmsg" class="msg" role="alert"></p>
 </form></div>
 <div class="sum" id="sum"></div>
 <p id="msg" role="status"></p>
 <div id="list"></div>
 </main>
 <div id="toast" hidden role="status"></div>
+<div id="pv" hidden role="dialog" aria-label="Foto del producto"><button id="pvx" aria-label="Cerrar">×</button><img id="pvi" alt=""><p id="pvt"></p><p id="pvm"></p></div>
 <script>
 const K="inventario-v1";let items=[],editId=null,delId=null,tab="all",editMode=false,catOpen=false,delCat=null,cfv="";
 const U={unidad:["unidad","unidades"],saco:["saco","sacos"],caja:["caja","cajas"],kg:["kg","kg"],lb:["lb","lb"]};
@@ -256,7 +272,7 @@ if(gs){$("#list").innerHTML=gasHTML();gasCalc();return}
 $("#list").innerHTML=v.length?v.map(i=>{
 const low=needs(i);
 return `<div class="row${low?" low":""}"><div class="info"><strong>${esc(i.n)}</strong><small>${esc(i.c||"Sin categoría")} · ${fmt(i.p)} por ${esc(unitName(i,0))}${low?' · <span class="tag">'+estado(i)+'</span>':""}${tab==="low"?" · mínimo "+i.m:""}</small>
-<div class="mini"><button data-a="edit" data-id="${i.id}">Editar</button>${delId===i.id?`<button class="dng" data-a="del" data-id="${i.id}">Confirmar eliminar</button>`:`<button data-a="ask" data-id="${i.id}">Eliminar</button>`}</div></div>
+<div class="mini${i.f?"":" nof"}"><button data-a="edit" data-id="${i.id}">Editar</button>${delId===i.id?`<button class="dng" data-a="del" data-id="${i.id}">Confirmar eliminar</button>`:`<button data-a="ask" data-id="${i.id}">Eliminar</button>`}${i.f?`<button class="ico" data-a="foto" data-id="${i.id}" aria-label="Ver foto" title="Ver foto">${EYE}</button>`:""}</div></div>
 <div class="stepw"><div class="step">${editMode?`<button data-a="dec" data-id="${i.id}" aria-label="Quitar uno">−</button>`:""}<b>${i.q}<small>${esc(unitName(i,i.q!==1))}</small></b>${editMode?`<button data-a="inc" data-id="${i.id}" aria-label="Agregar uno">+</button>`:""}</div></div></div><div class="slot" id="slot-${i.id}"></div>`}).join("")
 :`<div class="empty">${sec?(tab==="gas"?"Gas":"Vegetales")+": esta sección se configurará pronto.":tab==="low"?"Todo en orden: ningún artículo necesita reposición.":items.length?"Ningún artículo coincide con el filtro o la búsqueda.":"Todavía no hay artículos. Toca “Nuevo artículo” para agregar el primero."}</div>`;
 placeForm();
@@ -279,6 +295,7 @@ $("#fnu").hidden=$("#fu").value!=="__new";
 function openForm(i){
 editId=i?i.id:null;
 $("#fn").value=i?i.n:"";$("#fc").value="";catOpts(i?i.c:"");$("#fun").value="";unitOpts(i&&i.u?i.u:"unidad");$("#fq").value=i?i.q:0;$("#fp").value=i?i.p:0;$("#fm").value=i?i.m:0;
+fpend=null;fdel=false;fold=i&&i.f?i.f:"";$("#fmsg").textContent="";updateFoto();
 $("#form").classList.add("open");placeForm();if(i)$("#form").scrollIntoView({block:"nearest",behavior:"smooth"});else $("#fn").focus();
 }
 function placeForm(){const f=$("#form"),sl=editId&&$("#slot-"+editId);if(sl)sl.appendChild(f);else $("#fhome").appendChild(f)}
@@ -287,11 +304,68 @@ $("#new").onclick=()=>openForm(null);
 $("#fx").onclick=closeForm;
 $("#fcs").onchange=()=>{toggleNew();if($("#fcs").value==="__new")$("#fc").focus()};
 $("#fu").onchange=()=>{$("#fnu").hidden=$("#fu").value!=="__new";if($("#fu").value==="__new")$("#fun").focus()};
-$("#form").onsubmit=e=>{
+let fpend=null,fdel=false,fold="";
+async function shrink(file){
+const url=URL.createObjectURL(file);
+try{
+const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
+const r=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(),"image/jpeg",0.72));
+}finally{URL.revokeObjectURL(url)}
+}
+async function updateFoto(){
+const im=$("#fpi"),tiene=!!(fpend||(fold&&!fdel));
+$("#fqt").hidden=!tiene;
+$("#fpick").textContent=tiene?"Cambiar foto":"Elegir foto";
+if(fpend){im.src=URL.createObjectURL(fpend);im.hidden=false}
+else if(fold&&!fdel){
+im.hidden=true;
+const {data}=await sb.storage.from("productos").createSignedUrl(fold,600);
+if(data&&!fpend&&!fdel){im.src=data.signedUrl;im.hidden=false}
+}else{im.removeAttribute("src");im.hidden=true}
+}
+async function verFoto(i){
+$("#pvt").textContent=i.n;$("#pvi").removeAttribute("src");$("#pvm").textContent="Cargando…";$("#pv").hidden=false;
+const {data,error}=await sb.storage.from("productos").createSignedUrl(i.f,600);
+if(error||!data){$("#pvm").textContent="No se pudo cargar la foto.";return}
+$("#pvi").onload=()=>{$("#pvm").textContent=""};
+$("#pvi").src=data.signedUrl;
+}
+$("#pv").onclick=e=>{if(e.target.id!=="pvi")$("#pv").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#pv").hidden=true});
+$("#fpick").onclick=()=>$("#ff").click();
+$("#ff").onchange=async e=>{
+const f=e.target.files[0];e.target.value="";
+if(!f)return;
+$("#fmsg").textContent="";
+try{fpend=await shrink(f);fdel=false;updateFoto()}catch(err){$("#fmsg").textContent="No se pudo leer esa imagen. Prueba con otra."}
+};
+$("#fqt").onclick=()=>{fpend=null;if(fold)fdel=true;updateFoto()};
+$("#form").onsubmit=async e=>{
 e.preventDefault();
 const d={n:$("#fn").value.trim(),c:$("#fcs").value==="__new"?$("#fc").value.trim():$("#fcs").value,u:$("#fu").value==="__new"?($("#fun").value.trim().toLowerCase().replace(/"/g,"")||"unidad"):$("#fu").value,q:Math.max(0,parseInt($("#fq").value)||0),p:Math.max(0,parseFloat($("#fp").value)||0),m:Math.max(0,parseInt($("#fm").value)||0)};
 if(!d.n)return;
-if(editId){const it=items.find(i=>i.id===editId);if(!okSalida(it,d.q,d.m))return;Object.assign(it,d)}else{items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...d})}
+const it=editId?items.find(i=>i.id===editId):null;
+if(it&&!okSalida(it,d.q,d.m))return;
+const id=editId||Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let nf=it?(it.f||""):"";
+if(fpend||fdel){
+const btn=$("#fs");btn.disabled=true;$("#fmsg").textContent="";
+try{
+if(fpend){
+const path=id+"-"+Date.now().toString(36)+".jpg";
+const {error}=await sb.storage.from("productos").upload(path,fpend,{contentType:"image/jpeg"});
+if(error)throw error;
+nf=path;
+}else nf="";
+}catch(err){btn.disabled=false;$("#fmsg").textContent="No se pudo subir la foto: "+((err&&err.message)||"intenta de nuevo")+".";return}
+btn.disabled=false;
+if(fold&&fold!==nf&&sb)sb.storage.from("productos").remove([fold]);
+}
+d.f=nf;
+if(it)Object.assign(it,d);else items.unshift({id,...d});
 save();closeForm();render();
 };
 $("#list").onclick=e=>{
@@ -303,7 +377,8 @@ if(a==="inc"){if(editMode&&okSalida(i,i.q+1))i.q++}
 else if(a==="dec"){if(editMode&&okSalida(i,Math.max(0,i.q-1)))i.q=Math.max(0,i.q-1)}
 else if(a==="edit"){openForm(i);return}
 else if(a==="ask"){delId=i.id;render();return}
-else if(a==="del"){items=items.filter(x=>x.id!==i.id);delId=null}
+else if(a==="del"){if(i.f&&sb)sb.storage.from("productos").remove([i.f]);items=items.filter(x=>x.id!==i.id);delId=null}
+else if(a==="foto"){verFoto(i);return}
 delId=null;save();render();
 };
 $("#q").oninput=()=>{if(tab!=="all")tab="all";render()};
@@ -361,6 +436,7 @@ say("Archivo listo: inventario-"+hoy+".xlsx");
 say(e&&e.code==="declined"?"Descarga cancelada.":e&&e.code==="host_unavailable"?"Esta app no puede guardar archivos. Abre la página en un navegador o en una computadora.":"No se pudo guardar el archivo. Intenta de nuevo.");
 }
 };
+const EYE='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const DOTS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>';
 let vp=[],vl=[],vsub="listas",vpe=null,vpev="",vpn="",vle=null,vnew=false,vvals={},vmenu=null;
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -578,8 +654,8 @@ $("#list").addEventListener("input",e=>{const m={gm:"mod",gd:"d",gh:"h",gc:"c",g
 render();
 const SUPABASE_URL="https://jytudowuhrssndykjkxy.supabase.co",SUPABASE_KEY="sb_publishable_m2qdH_iypz2avG9i4F7F7Q_ZzPDSTFh";
 let sb=null,canEdit=false,isAdmin=false,me=null,users=[],base={},timer=null,chan=null,syncing=false,again=false;
-const toRow=i=>({id:i.id,nombre:i.n,categoria:i.c||"",cantidad:i.q,precio:i.p,minimo:i.m,unidad:i.u||"unidad"});
-const fromRow=r=>({id:r.id,n:r.nombre,c:r.categoria||"",q:r.cantidad,p:Number(r.precio),m:r.minimo,u:r.unidad||"unidad"});
+const toRow=i=>({id:i.id,nombre:i.n,categoria:i.c||"",cantidad:i.q,precio:i.p,minimo:i.m,unidad:i.u||"unidad",foto:i.f||null});
+const fromRow=r=>({id:r.id,n:r.nombre,c:r.categoria||"",q:r.cantidad,p:Number(r.precio),m:r.minimo,u:r.unidad||"unidad",f:r.foto||""});
 async function load(){
 const {data,error}=await sb.from("articulos").select("*").order("creado",{ascending:false});
 if(error){say("No se pudo leer el inventario: "+error.message);return}
